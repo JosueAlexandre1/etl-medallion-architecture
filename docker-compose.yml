@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "5433:5432"  # porta externa para host (opcional)
+    volumes:
+      - pgdate:/var/lib/postgresql/data
+
+  python-app:
+    build: .
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: postgres
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+    command: ["./wait-for-it.sh", "db", "5432", "--", "python", "populate_db.py"]
+
+volumes:
+  pgdate:
